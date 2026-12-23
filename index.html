@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Androcles and the Lion — Words & Tasks</title>
+<style>
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #f7f9fc;
+    color: #222;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { color: #1a4d8f; }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+    background: #1a4d8f;
+    color: #fff;
+    transition: background .2s;
+  }
+  button:hover { background: #123a6b; }
+  button.speak-btn {
+    background: #e8f0fe;
+    color: #1a4d8f;
+    font-size: 18px;
+    padding: 4px 12px;
+  }
+  button.speak-btn:hover { background: #cfe0fc; }
+
+  .words-table { width: 100%; border-collapse: collapse; }
+  .words-table th, .words-table td {
+    border-bottom: 1px solid #e0e6ef;
+    padding: 10px 8px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .words-table th { background: #eef3fb; }
+  .transcription { color: #666; font-style: italic; }
+  .translation { color: #1a4d8f; }
+
+  .hint {
+    background: #fff8e1;
+    border-left: 4px solid #f0b429;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #5a4a00;
+    margin-bottom: 14px;
+  }
+
+  .match-wrap { display: flex; gap: 30px; flex-wrap: wrap; }
+  .match-col { flex: 1; min-width: 180px; }
+  .match-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid #b8c4d6;
+    background: #fff;
+    color: #222;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .match-item:hover { border-color: #1a4d8f; }
+  .match-item.selected { border-color: #1a4d8f; background: #e8f0fe; }
+  .match-item.matched {
+    border-color: #1a8f3c;
+    background: #e8f8ec;
+    color: #1a8f3c;
+    cursor: default;
+  }
+  .match-item.matched:hover { border-color: #1a8f3c; }
+
+  .spell-row { margin: 14px 0; font-size: 16px; }
+  .spell-btn {
+    display: inline-block;
+    margin: 4px 6px 4px 0;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 2px solid #b8c4d6;
+    background: #fff;
+    color: #222;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .spell-btn:hover { border-color: #1a4d8f; }
+  .spell-btn.correct { border-color: #1a8f3c; background: #e8f8ec; color: #1a8f3c; }
+  .spell-btn.wrong { border-color: #c0392b; background: #fdecea; color: #c0392b; }
+  .spell-feedback { font-weight: bold; margin-left: 8px; }
+
+  .emoji-row { margin: 12px 0; font-size: 16px; }
+  .emoji-option {
+    display: inline-block;
+    font-size: 28px;
+    padding: 6px 12px;
+    margin: 4px;
+    border-radius: 10px;
+    border: 2px solid #b8c4d6;
+    background: #fff;
+    cursor: pointer;
+  }
+  .emoji-option:hover { border-color: #1a4d8f; }
+  .emoji-option.correct { border-color: #1a8f3c; background: #e8f8ec; }
+  .emoji-option.wrong { border-color: #c0392b; background: #fdecea; }
+</style>
+</head>
+<body>
+
+<h1>Androcles and the Lion — Words & Tasks</h1>
+
+<!-- ================= СЛОВА ================= -->
+<div class="card">
+  <h2>📝 Слова</h2>
+  <p>Нажми на 🔊, чтобы услышать слово. Повтори его вслух.</p>
+  <table class="words-table">
+    <thead>
+      <tr><th>Word</th><th>Транскрипция</th><th>Перевод</th><th>Listen</th></tr>
+    </thead>
+    <tbody id="wordsBody"></tbody>
+  </table>
+</div>
+
+<!-- ================= ЗАДАНИЕ 1: СОЕДИНИ ================= -->
+<div class="card">
+  <h2>✏️ Задание 1. Соедини слово и перевод</h2>
+  <div class="hint">
+    💡 <b>Как делать:</b> сначала нажми на английское слово (оно станет синим),<br>
+    потом нажми на его перевод. Если пара правильная — оба станут зелёными.
+  </div>
+  <div class="match-wrap">
+    <div class="match-col" id="matchLeft"></div>
+    <div class="match-col" id="matchRight"></div>
+  </div>
+  <p id="matchDone" style="display:none; color:#1a8f3c; font-weight:bold;">✔ Все пары найдены! Молодец!</p>
+</div>
+
+<!-- ================= ЗАДАНИЕ 2: ВЫБЕРИ НАПИСАНИЕ ================= -->
+<div class="card">
+  <h2>✏️ Задание 2. Выбери правильное написание</h2>
+  <div class="hint">
+    💡 <b>Как делать:</b> посмотри на перевод и выбери, как слово пишется правильно.<br>
+    Одно слово — правильное, второе — с ошибкой.
+  </div>
+  <div id="spellTasks"></div>
+</div>
+
+<!-- ================= ЗАДАНИЕ 3: ЭМОДЗИ ================= -->
+<div class="card">
+  <h2>✏️ Задание 3. Найди картинку к слову</h2>
+  <div class="hint">
+    💡 <b>Как делать:</b> прочитай слово и нажми на картинку, которая подходит.<br>
+    Можно сначала нажать 🔊 и послушать слово.
+  </div>
+  <div id="emojiTasks"></div>
+</div>
+
+<script>
+/* ================= СЛОВА ================= */
+const words = [
+  { en: "mountain",  tr: "/ˈmaʊntɪn/",   ru: "гора",        emoji: "⛰️" },
+  { en: "river",     tr: "/ˈrɪvə(r)/",   ru: "река",        emoji: "🏞️" },
+  { en: "fall(s)",   tr: "/fɔːl(z)/",    ru: "падать",      emoji: "🍂" },
+  { en: "thorny",    tr: "/ˈθɔːni/",     ru: "колючий",     emoji: "🌵" },
+  { en: "ouch",      tr: "/aʊtʃ/",       ru: "ой! больно",  emoji: "😣" },
+  { en: "poor",      tr: "/pʊə(r)/",     ru: "бедный",      emoji: "🥺" },
+  { en: "Androcles", tr: "/ˈændrəkliːz/",ru: "Андрокл",     emoji: "🧑" },
+  { en: "of course", tr: "/əv ˈkɔːs/",   ru: "конечно",     emoji: "👍" },
+  { en: "quickly",   tr: "/ˈkwɪkli/",    ru: "быстро",      emoji: "⚡" },
+  { en: "knees",     tr: "/niːz/",       ru: "колени",      emoji: "🦵" },
+  { en: "pulls",     tr: "/pʊlz/",       ru: "тянет",       emoji: "🪢" },
+  { en: "catches",   tr: "/ˈkætʃɪz/",    ru: "ловит",       emoji: "🤲" },
+  { en: "appears",   tr: "/əˈpɪəz/",     ru: "появляется",  emoji: "✨" },
+  { en: "scared",    tr: "/skeəd/",      ru: "испуганный",  emoji: "😨" },
+  { en: "lion",      tr: "/ˈlaɪən/",     ru: "лев",         emoji: "🦁" }
+];
+
+/* ---- Таблица слов ---- */
+const tbody = document.getElementById("wordsBody");
+words.forEach(w => {
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td><b>${w.en}</b></td>
+    <td class="transcription">${w.tr}</td>
+    <td class="translation">${w.ru}</td>
+    <td><button class="speak-btn" onclick="speak('${w.en.replace(/'/g, "\\'")}')">🔊</button></td>
+  `;
+  tbody.appendChild(row);
+});
+
+/* ================= ОЗВУЧКА ================= */
+function speak(text) {
+  if (!window.speechSynthesis) {
+    alert("Ваш браузер не поддерживает озвучку. Откройте файл в Chrome или Edge.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-GB";
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+/* ================= ЗАДАНИЕ 1: СОЕДИНИ ================= */
+/* 5 слов: mountain, river, lion, scared, quickly */
+const matchPairs = [
+  { en: "mountain", ru: "гора" },
+  { en: "river",    ru: "река" },
+  { en: "lion",     ru: "лев" },
+  { en: "scared",   ru: "испуганный" },
+  { en: "quickly",  ru: "быстро" }
+];
+
+let selectedLeft = null;
+let matchedCount = 0;
+
+function buildMatch() {
+  const leftCol = document.getElementById("matchLeft");
+  const rightCol = document.getElementById("matchRight");
+
+  const shuffledLeft = [...matchPairs].sort(() => Math.random() - 0.5);
+  const shuffledRight = [...matchPairs].sort(() => Math.random() - 0.5);
+
+  shuffledLeft.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "match-item";
+    btn.textContent = p.en;
+    btn.dataset.en = p.en;
+    btn.onclick = () => selectLeft(btn);
+    leftCol.appendChild(btn);
+  });
+
+  shuffledRight.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "match-item";
+    btn.textContent = p.ru;
+    btn.dataset.ru = p.ru;
+    btn.onclick = () => selectRight(btn);
+    rightCol.appendChild(btn);
+  });
+}
+
+function selectLeft(btn) {
+  if (btn.classList.contains("matched")) return;
+  if (selectedLeft) selectedLeft.classList.remove("selected");
+  selectedLeft = btn;
+  btn.classList.add("selected");
+}
+
+function selectRight(btn) {
+  if (btn.classList.contains("matched")) return;
+  if (!selectedLeft) return;
+
+  const en = selectedLeft.dataset.en;
+  const ru = btn.dataset.ru;
+  const pair = matchPairs.find(p => p.en === en && p.ru === ru);
+
+  if (pair) {
+    selectedLeft.classList.remove("selected");
+    selectedLeft.classList.add("matched");
+    btn.classList.add("matched");
+    selectedLeft = null;
+    matchedCount++;
+    if (matchedCount === matchPairs.length) {
+      document.getElementById("matchDone").style.display = "block";
+    }
+  } else {
+    btn.classList.add("wrong");
+    selectedLeft.classList.add("wrong");
+    setTimeout(() => {
+      btn.classList.remove("wrong");
+      if (selectedLeft) selectedLeft.classList.remove("wrong");
+    }, 600);
+  }
+}
+
+buildMatch();
+
+/* ================= ЗАДАНИЕ 2: ВЫБЕРИ НАПИСАНИЕ ================= */
+/* 5 слов: thorny, poor, knees, pulls, appears */
+const spellTasks = [
+  { correct: "thorny",  wrong: "thorni",  ru: "колючий" },
+  { correct: "poor",    wrong: "por",     ru: "бедный" },
+  { correct: "knees",   wrong: "knes",    ru: "колени" },
+  { correct: "pulls",   wrong: "puls",    ru: "тянет" },
+  { correct: "appears", wrong: "apears",  ru: "появляется" }
+];
+
+const spellWrap = document.getElementById("spellTasks");
+spellTasks.forEach((t, i) => {
+  const row = document.createElement("div");
+  row.className = "spell-row";
+
+  const label = document.createElement("span");
+  label.innerHTML = `<b>${i+1}.</b> ${t.ru} — `;
+
+  const btnCorrect = document.createElement("button");
+  btnCorrect.className = "spell-btn";
+  btnCorrect.textContent = t.correct;
+  btnCorrect.onclick = () => checkSpell(btnCorrect, true);
+
+  const btnWrong = document.createElement("button");
+  btnWrong.className = "spell-btn";
+  btnWrong.textContent = t.wrong;
+  btnWrong.onclick = () => checkSpell(btnWrong, false);
+
+  const fb = document.createElement("span");
+  fb.className = "spell-feedback";
+
+  row.appendChild(label);
+  row.appendChild(btnCorrect);
+  row.appendChild(btnWrong);
+  row.appendChild(fb);
+  spellWrap.appendChild(row);
+});
+
+function checkSpell(btn, isCorrect) {
+  const fb = btn.parentElement.querySelector(".spell-feedback");
+  if (isCorrect) {
+    btn.classList.add("correct");
+    fb.textContent = "✔ Молодец!";
+    fb.style.color = "#1a8f3c";
+    speak(btn.textContent);
+  } else {
+    btn.classList.add("wrong");
+    fb.textContent = "✘ Попробуй ещё раз";
+    fb.style.color = "#c0392b";
+    setTimeout(() => btn.classList.remove("wrong"), 700);
+  }
+}
+
+/* ================= ЗАДАНИЕ 3: ЭМОДЗИ ================= */
+/* 5 слов: fall(s), ouch, Androcles, of course, catches */
+const emojiTasks = [
+  { word: "fall(s)",   correct: "🍂", options: ["🍂", "🐢", "☁️"] },
+  { word: "ouch",      correct: "😣", options: ["😣", "😀", "😴"] },
+  { word: "Androcles", correct: "🧑", options: ["🧑", "🐘", "🐦"] },
+  { word: "of course", correct: "👍", options: ["👍", "👎", "🤷"] },
+  { word: "catches",   correct: "🤲", options: ["🤲", "🏠", "🚗"] }
+];
+
+const emojiWrap = document.getElementById("emojiTasks");
+emojiTasks.forEach((t, i) => {
+  const row = document.createElement("div");
+  row.className = "emoji-row";
+
+  const label = document.createElement("span");
+  label.innerHTML = `<b>${i+1}.</b> <b>${t.word}</b> — `;
+  row.appendChild(label);
+
+  const sp = document.createElement("button");
+  sp.className = "speak-btn";
+  sp.textContent = "🔊";
+  sp.onclick = () => speak(t.word);
+  row.appendChild(sp);
+
+  row.appendChild(document.createElement("br"));
+
+  t.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "emoji-option";
+    btn.textContent = opt;
+    btn.onclick = () => checkEmoji(btn, opt === t.correct);
+    row.appendChild(btn);
+  });
+
+  const fb = document.createElement("span");
+  fb.className = "spell-feedback";
+  row.appendChild(fb);
+
+  emojiWrap.appendChild(row);
+});
+
+function checkEmoji(btn, isCorrect) {
+  const fb = btn.parentElement.querySelector(".spell-feedback");
+  if (isCorrect) {
+    btn.classList.add("correct");
+    fb.textContent = "✔ Молодец!";
+    fb.style.color = "#1a8f3c";
+  } else {
+    btn.classList.add("wrong");
+    fb.textContent = "✘ Попробуй ещё раз";
+    fb.style.color = "#c0392b";
+    setTimeout(() => btn.classList.remove("wrong"), 700);
+  }
+}
+</script>
+
+</body>
+</html>
